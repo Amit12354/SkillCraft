@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Tic Tac Toe Game</title>
+  <style>
+    body {
+      font-family: Inter, system-ui, sans-serif;
+      background: #f3f4f6;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      height: 100vh;
+    }
+
+    .game-container {
+      background: #fff;
+      padding: 2rem;
+      border-radius: 1rem;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.08);
+      text-align: center;
+    }
+
+    h1 {margin-bottom: 1rem;}
+
+    .board {
+      display: grid;
+      grid-template-columns: repeat(3, 100px);
+      grid-template-rows: repeat(3, 100px);
+      gap: 8px;
+      margin-bottom: 1.2rem;
+    }
+
+    .cell {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #f9fafb;
+      border: 2px solid #d1d5db;
+      font-size: 2rem;
+      font-weight: bold;
+      cursor: pointer;
+      transition: background-color 0.2s;
+    }
+
+    .cell:hover {background: #e5e7eb;}
+    .cell.disabled {cursor: not-allowed;}
+
+    .status {margin-bottom: 1rem; font-size: 1.2rem; font-weight: 600;}
+
+    .buttons {display: flex; justify-content: center; gap: 1rem;}
+    button {
+      padding: .6rem 1.2rem;
+      font-size: 1rem;
+      border: none;
+      border-radius: .5rem;
+      cursor: pointer;
+      font-weight: 600;
+      transition: background-color 200ms ease;
+    }
+    button.reset {background:#ef4444;color:#fff}
+    button.reset:hover {background:#dc2626}
+    button.mode {background:#3b82f6;color:#fff}
+    button.mode:hover {background:#2563eb}
+  </style>
+</head>
+<body>
+  <div class="game-container">
+    <h1>Tic Tac Toe</h1>
+    <div class="status" id="status">Player X's turn</div>
+    <div class="board" id="board"></div>
+    <div class="buttons">
+      <button class="reset" id="resetBtn">Reset</button>
+      <button class="mode" id="modeBtn">Vs Computer</button>
+    </div>
+  </div>
+
+  <script>
+    const boardEl = document.getElementById('board');
+    const statusEl = document.getElementById('status');
+    const resetBtn = document.getElementById('resetBtn');
+    const modeBtn = document.getElementById('modeBtn');
+
+    let board = Array(9).fill(null);
+    let currentPlayer = 'X';
+    let gameOver = false;
+    let vsComputer = false;
+
+    function renderBoard() {
+      boardEl.innerHTML = '';
+      board.forEach((cell, i) => {
+        const cellEl = document.createElement('div');
+        cellEl.className = 'cell';
+        cellEl.textContent = cell ? cell : '';
+        if (cell || gameOver) {
+          cellEl.classList.add('disabled');
+        } else {
+          cellEl.addEventListener('click', () => handleCellClick(i));
+        }
+        boardEl.appendChild(cellEl);
+      });
+    }
+
+    function handleCellClick(i) {
+      if (board[i] || gameOver) return;
+      board[i] = currentPlayer;
+      if (checkWinner()) {
+        statusEl.textContent = `Player ${currentPlayer} wins!`;
+        gameOver = true;
+      } else if (board.every(cell => cell)) {
+        statusEl.textContent = "It's a draw!";
+        gameOver = true;
+      } else {
+        currentPlayer = currentPlayer === 'X' ? 'O' : 'X';
+        statusEl.textContent = `Player ${currentPlayer}'s turn`;
+        if (vsComputer && currentPlayer === 'O') {
+          computerMove();
+        }
+      }
+      renderBoard();
+    }
+
+    function checkWinner() {
+      const winPatterns = [
+        [0,1,2],[3,4,5],[6,7,8], // rows
+        [0,3,6],[1,4,7],[2,5,8], // cols
+        [0,4,8],[2,4,6]          // diagonals
+      ];
+      return winPatterns.some(pattern => {
+        const [a,b,c] = pattern;
+        return board[a] && board[a] === board[b] && board[a] === board[c];
+      });
+    }
+
+    function computerMove() {
+      let emptyIndices = board.map((val,i)=> val? null : i).filter(v=>v!==null);
+      if (emptyIndices.length === 0) return;
+      let choice = emptyIndices[Math.floor(Math.random() * emptyIndices.length)];
+      board[choice] = 'O';
+      if (checkWinner()) {
+        statusEl.textContent = "Computer wins!";
+        gameOver = true;
+      } else if (board.every(cell => cell)) {
+        statusEl.textContent = "It's a draw!";
+        gameOver = true;
+      } else {
+        currentPlayer = 'X';
+        statusEl.textContent = "Player X's turn";
+      }
+      renderBoard();
+    }
+
+    function resetGame() {
+      board = Array(9).fill(null);
+      currentPlayer = 'X';
+      gameOver = false;
+      statusEl.textContent = "Player X's turn";
+      renderBoard();
+    }
+
+    resetBtn.addEventListener('click', resetGame);
+    modeBtn.addEventListener('click', () => {
+      vsComputer = !vsComputer;
+      modeBtn.textContent = vsComputer ? 'Vs Player' : 'Vs Computer';
+      resetGame();
+    });
+
+    renderBoard();
+  </script>
+</body>
+</html>

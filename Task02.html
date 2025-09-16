@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Interactive Stopwatch</title>
+  <style>
+    body {
+      font-family: Inter, system-ui, sans-serif;
+      background: #f9fafb;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      height: 100vh;
+    }
+
+    .stopwatch {
+      background: #fff;
+      padding: 2rem;
+      border-radius: 1rem;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.08);
+      text-align: center;
+      width: 320px;
+    }
+
+    .time-display {
+      font-size: 2.5rem;
+      font-weight: 700;
+      margin-bottom: 1.5rem;
+    }
+
+    .buttons {
+      display: flex;
+      justify-content: center;
+      gap: .75rem;
+      margin-bottom: 1.5rem;
+    }
+
+    button {
+      padding: .6rem 1.2rem;
+      font-size: 1rem;
+      border: none;
+      border-radius: .5rem;
+      cursor: pointer;
+      font-weight: 600;
+      transition: background-color 200ms ease;
+    }
+
+    button.start {background:#22c55e;color:#fff}
+    button.start:hover {background:#16a34a}
+
+    button.pause {background:#facc15;color:#111}
+    button.pause:hover {background:#eab308}
+
+    button.reset {background:#ef4444;color:#fff}
+    button.reset:hover {background:#dc2626}
+
+    button.lap {background:#3b82f6;color:#fff}
+    button.lap:hover {background:#2563eb}
+
+    .laps {
+      max-height: 200px;
+      overflow-y: auto;
+      text-align:left;
+    }
+
+    .lap-item {
+      padding:.4rem .6rem;
+      border-bottom:1px solid #e5e7eb;
+      font-size:.95rem;
+    }
+
+  </style>
+</head>
+<body>
+
+  <div class="stopwatch">
+    <div class="time-display" id="timeDisplay">00:00:00.000</div>
+    <div class="buttons">
+      <button class="start" id="startBtn">Start</button>
+      <button class="pause" id="pauseBtn">Pause</button>
+      <button class="reset" id="resetBtn">Reset</button>
+      <button class="lap" id="lapBtn">Lap</button>
+    </div>
+    <div class="laps" id="laps"></div>
+  </div>
+
+  <script>
+    let startTime = 0;
+    let elapsedTime = 0;
+    let timerInterval;
+
+    const timeDisplay = document.getElementById('timeDisplay');
+    const startBtn = document.getElementById('startBtn');
+    const pauseBtn = document.getElementById('pauseBtn');
+    const resetBtn = document.getElementById('resetBtn');
+    const lapBtn = document.getElementById('lapBtn');
+    const lapsContainer = document.getElementById('laps');
+
+    function formatTime(ms) {
+      const milliseconds = ms % 1000;
+      const totalSeconds = Math.floor(ms / 1000);
+      const seconds = totalSeconds % 60;
+      const minutes = Math.floor(totalSeconds / 60) % 60;
+      const hours = Math.floor(totalSeconds / 3600);
+
+      return (
+        String(hours).padStart(2,'0')+":"+
+        String(minutes).padStart(2,'0')+":"+
+        String(seconds).padStart(2,'0')+"."+
+        String(milliseconds).padStart(3,'0')
+      );
+    }
+
+    function updateDisplay() {
+      const currentTime = Date.now();
+      elapsedTime = currentTime - startTime;
+      timeDisplay.textContent = formatTime(elapsedTime);
+    }
+
+    function startTimer() {
+      startTime = Date.now() - elapsedTime;
+      timerInterval = setInterval(updateDisplay, 10);
+    }
+
+    function pauseTimer() {
+      clearInterval(timerInterval);
+    }
+
+    function resetTimer() {
+      clearInterval(timerInterval);
+      elapsedTime = 0;
+      timeDisplay.textContent = "00:00:00.000";
+      lapsContainer.innerHTML = "";
+    }
+
+    function recordLap() {
+      if(elapsedTime === 0) return;
+      const lapTime = formatTime(elapsedTime);
+      const lapItem = document.createElement('div');
+      lapItem.className = 'lap-item';
+      lapItem.textContent = `Lap ${lapsContainer.children.length + 1}: ${lapTime}`;
+      lapsContainer.prepend(lapItem);
+    }
+
+    startBtn.addEventListener('click', startTimer);
+    pauseBtn.addEventListener('click', pauseTimer);
+    resetBtn.addEventListener('click', resetTimer);
+    lapBtn.addEventListener('click', recordLap);
+  </script>
+</body>
+</html>

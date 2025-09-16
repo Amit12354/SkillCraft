@@ -1,0 +1,207 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Interactive Fixed Navigation Menu</title>
+  <style>
+    :root{
+      --nav-height:64px;
+      --accent:#1f6feb;
+      --accent-contrast:#fff;
+      --bg:rgba(255,255,255,0.85);
+      --bg-solid:#ffffff;
+      --blur:8px;
+      --muted:#6b7280;
+    }
+
+    /* Basic page reset */
+    *{box-sizing:border-box}
+    html,body{height:100%;margin:0;font-family:Inter, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial}
+
+    /* Fixed top navigation */
+    .site-nav{
+      position:fixed;
+      top:0;left:0;right:0;
+      height:var(--nav-height);
+      display:flex;align-items:center;justify-content:space-between;
+      padding:0 1.25rem;
+      gap:1rem;
+      z-index:9999;
+      transition:background-color 260ms ease, box-shadow 260ms ease, transform 260ms ease;
+      background:var(--bg);
+      backdrop-filter: blur(var(--blur));
+      box-shadow: none;
+    }
+
+    /* Solid style when scrolled */
+    .site-nav.scrolled{
+      background:linear-gradient(180deg,var(--bg-solid),rgba(255,255,255,0.98));
+      box-shadow:0 6px 18px rgba(15,23,42,0.08);
+      transform: translateY(0);
+    }
+
+    .brand{display:flex;align-items:center;gap:.6rem;font-weight:600}
+    .brand .logo{width:36px;height:36px;border-radius:8px;display:inline-grid;place-items:center;background:linear-gradient(135deg,var(--accent),#6ea8fe);color:var(--accent-contrast);font-weight:700}
+
+    /* Menu */
+    .nav-list{display:flex;gap:.5rem;align-items:center;margin:0;padding:0;list-style:none}
+    .nav-item a{
+      display:inline-block;padding:.6rem .9rem;border-radius:8px;color:inherit;text-decoration:none;font-weight:500;transition:all 180ms ease;
+    }
+
+    /* Hover effect */
+    .nav-item a:hover{
+      transform:translateY(-3px) scale(1.02);
+      box-shadow:0 6px 18px rgba(31,111,235,0.12);
+      color:var(--accent);
+      background:rgba(31,111,235,0.06);
+    }
+
+    /* Active link style (also used for scroll-spy) */
+    .nav-item a.active{
+      color:var(--accent);
+      background:linear-gradient(90deg, rgba(31,111,235,0.12), rgba(31,111,235,0.06));
+      box-shadow:0 6px 20px rgba(31,111,235,0.08);
+    }
+
+    /* A subtle badge on the right */
+    .nav-cta{padding:.4rem .75rem;border-radius:8px;background:var(--accent);color:var(--accent-contrast);font-weight:600}
+
+    /* Page content to demo scroll */
+    main{padding-top:calc(var(--nav-height) + 1rem)}
+    section{min-height:100vh;padding:3rem 1.25rem;border-bottom:1px solid #f3f4f6}
+    h1{margin:0 0 1rem;font-size:1.6rem}
+    p{color:var(--muted);line-height:1.6}
+
+    /* Small screens -> hamburger */
+    .hamburger{display:none;border:0;background:none;padding:.5rem;border-radius:8px}
+    @media (max-width:860px){
+      .nav-list{display:none;position:fixed;right:1rem;top:var(--nav-height);flex-direction:column;background:var(--bg-solid);padding:.75rem;border-radius:12px;box-shadow:0 10px 30px rgba(2,6,23,0.08)}
+      .nav-list.open{display:flex}
+      .hamburger{display:inline-flex}
+    }
+  </style>
+</head>
+<body>
+
+  <header class="site-nav" id="siteNav" role="banner">
+    <div class="brand" aria-hidden="false">
+      <div class="logo">A</div>
+      <div class="brand-name">Amit's Site</div>
+    </div>
+
+    <nav role="navigation" aria-label="Main navigation">
+      <button class="hamburger" id="hambBtn" aria-expanded="false" aria-controls="mainNav">☰</button>
+      <ul class="nav-list" id="mainNav">
+        <li class="nav-item"><a href="#home" class="nav-link" data-target="home">Home</a></li>
+        <li class="nav-item"><a href="#about" class="nav-link" data-target="about">About</a></li>
+        <li class="nav-item"><a href="#projects" class="nav-link" data-target="projects">Projects</a></li>
+        <li class="nav-item"><a href="#blog" class="nav-link" data-target="blog">Blog</a></li>
+        <li class="nav-item"><a href="#contact" class="nav-link" data-target="contact">Contact</a></li>
+      </ul>
+    </nav>
+
+    <div style="display:flex;align-items:center;gap:.6rem">
+      <a class="nav-cta" href="#">Get in touch</a>
+    </div>
+  </header>
+
+  <main>
+    <section id="home">
+      <h1>Home</h1>
+      <p>This demo shows a fixed navigation bar that changes style when you scroll and reacts to hover and active states. Scroll down to see the nav switch to a solid style, and click links to jump to sections.</p>
+    </section>
+
+    <section id="about">
+      <h1>About</h1>
+      <p>Use this area to describe yourself or your site.</p>
+    </section>
+
+    <section id="projects">
+      <h1>Projects</h1>
+      <p>Showcase projects here.</p>
+    </section>
+
+    <section id="blog">
+      <h1>Blog</h1>
+      <p>List your posts or updates.</p>
+    </section>
+
+    <section id="contact">
+      <h1>Contact</h1>
+      <p>Contact details or a form go here.</p>
+    </section>
+  </main>
+
+  <script>
+    // DOM references
+    const nav = document.getElementById('siteNav');
+    const links = document.querySelectorAll('.nav-link');
+    const sections = Array.from(document.querySelectorAll('section'));
+    const hambBtn = document.getElementById('hambBtn');
+    const navList = document.getElementById('mainNav');
+
+    // Add/remove scrolled class based on scrollY
+    function handleScroll(){
+      if(window.scrollY > 40){
+        nav.classList.add('scrolled');
+      } else {
+        nav.classList.remove('scrolled');
+      }
+    }
+    window.addEventListener('scroll', handleScroll, {passive:true});
+    handleScroll(); // initial
+
+    // Smooth scroll behavior for in-page links
+    links.forEach(link => {
+      link.addEventListener('click', (e) => {
+        e.preventDefault();
+        const targetId = link.getAttribute('href').slice(1);
+        const el = document.getElementById(targetId);
+        if(el){
+          const offset = nav.offsetHeight + 8;
+          const top = el.getBoundingClientRect().top + window.scrollY - offset;
+          window.scrollTo({top, behavior:'smooth'});
+        }
+        // close mobile menu if open
+        if(navList.classList.contains('open')){
+          navList.classList.remove('open');
+          hambBtn.setAttribute('aria-expanded','false');
+        }
+      });
+
+      // Hover styling is handled via CSS; keyboard focus styles will also work because links are real anchors
+    });
+
+    // Mobile hamburger toggle
+    hambBtn.addEventListener('click', ()=>{
+      const open = navList.classList.toggle('open');
+      hambBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+    });
+
+    // Scroll-spy using IntersectionObserver to mark active link
+    const io = new IntersectionObserver(entries => {
+      entries.forEach(entry => {
+        const id = entry.target.id;
+        const link = document.querySelector(`.nav-link[data-target="${id}"]`);
+        if(entry.isIntersecting && entry.intersectionRatio > 0.5){
+          links.forEach(l=>l.classList.remove('active'));
+          if(link) link.classList.add('active');
+        }
+      });
+    }, {threshold: [0.5]});
+
+    sections.forEach(s => io.observe(s));
+
+    // Keyboard accessibility: close mobile menu with Escape
+    window.addEventListener('keydown', (e)=>{
+      if(e.key === 'Escape' && navList.classList.contains('open')){
+        navList.classList.remove('open');
+        hambBtn.setAttribute('aria-expanded','false');
+        hambBtn.focus();
+      }
+    });
+  </script>
+</body>
+</html>
